@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Sustentável</title>
+    <style>
+        body {
+            font-family: 'Arial Black', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #2c3e50;
+            /* azul escuro */
+            color: #f5f5dc;
+            /* bege */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            text-align: center;
+            background-color: #3e8e41;
+            /* verde */
+            border: 3px solid #f5f5dc;
+            /* bege */
+            border-radius: 15px;
+            padding: 40px;
+            width: 90%;
+            max-width: 700px;
+        }
+        
+        h1 {
+            color: #f5f5dc;
+            /* bege */
+        }
+        
+        .btn {
+            background-color: #f5f5dc;
+            /* bege */
+            color: #2c3e50;
+            /* azul escuro */
+            border: none;
+            padding: 15px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #dcd7c9;
+        }
+        
+        .question {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        
+        #timer {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #f5f5dc;
+        }
+        
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .options li {
+            margin-bottom: 15px;
+        }
+        
+        .options li button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #f5f5dc;
+            background-color: #3e8e41;
+            /* verde */
+            color: #f5f5dc;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .options li button:hover {
+            background-color: #f5f5dc;
+            /* bege */
+            color: #3e8e41;
+        }
+        
+        .correct {
+            background-color: #7fff00 !important;
+            /* verde claro */
+            color: #2c3e50 !important;
+            border-color: #7fff00 !important;
+        }
+        
+        .wrong {
+            background-color: #ff6666 !important;
+            /* vermelho suave */
+            color: #2c3e50 !important;
+            border-color: #ff6666 !important;
+        }
+        
+        #result {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #f5f5dc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="gameContainer">
+        <h1>Quiz Sustentável</h1>
+        <div id="startScreen">
+            <p>Bem-vindo ao Quiz Sustentável!</p>
+            <button class="btn" id="startBtn">Começar</button>
+        </div>
+
+        <div id="quizScreen" style="display:none;">
+            <div id="timer">Tempo: 25s</div>
+            <div class="question" id="questionText"></div>
+            <ul class="options" id="optionsList"></ul>
+        </div>
+
+        <div id="resultScreen" style="display:none;">
+            <h1>Resultado Final</h1>
+            <div id="result"></div>
+            <button class="btn" onclick="restartQuiz()">Recomeçar</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [{
+            question: "O que é efeito estufa?",
+            options: ["Um tipo de planta", "Um fenômeno que aquece a Terra", "Um tipo de poluição sonora", "Uma técnica de agricultura"],
+            answer: 1
+        }, {
+            question: "Qual destes gases contribui mais para o aquecimento global?",
+            options: ["Oxigênio", "Nitrogênio", "Dióxido de carbono", "Hélio"],
+            answer: 2
+        }, {
+            question: "Qual é uma fonte de energia renovável?",
+            options: ["Carvão", "Petróleo", "Solar", "Gás natural"],
+            answer: 2
+        }, {
+            question: "O que é reciclagem?",
+            options: ["Reutilizar materiais para criar novos produtos", "Queimar lixo", "Enterrar resíduos", "Comprar produtos novos"],
+            answer: 0
+        }, {
+            question: "Como podemos economizar água em casa?",
+            options: ["Tomar banhos longos", "Fechar a torneira ao escovar os dentes", "Lavar a calçada com mangueira", "Deixar a torneira pingando"],
+            answer: 1
+        }, {
+            question: "O desmatamento contribui para:",
+            options: ["Mais oxigênio", "Mudanças climáticas e perda de biodiversidade", "Redução do aquecimento global", "Proteção dos rios"],
+            answer: 1
+        }, {
+            question: "Qual prática reduz emissão de gases do efeito estufa?",
+            options: ["Andar de bicicleta", "Usar carro sozinho", "Fazer churrasco com carvão", "Usar ar-condicionado o dia todo"],
+            answer: 0
+        }, {
+            question: "Plantas ajudam o planeta porque:",
+            options: ["Produzem oxigênio e absorvem CO₂", "Poluem o ar", "Aquecem o planeta", "Não têm importância"],
+            answer: 0
+        }, {
+            question: "Qual destes é um impacto do aquecimento global?",
+            options: ["Geleiras derretendo", "Mais neve no deserto", "Redução da poluição", "Menos tempestades"],
+            answer: 0
+        }, {
+            question: "O consumo consciente significa:",
+            options: ["Comprar sem pensar", "Consumir menos e de forma responsável", "Desperdiçar recursos", "Usar produtos apenas uma vez"],
+            answer: 1
+        }, {
+            question: "Plásticos podem ser prejudiciais ao meio ambiente porque:",
+            options: ["São biodegradáveis", "Poluem rios e oceanos", "Fortalecem as plantas", "Ajudam os animais"],
+            answer: 1
+        }, {
+            question: "O que é biodiversidade?",
+            options: ["A variedade de vida em um ecossistema", "A quantidade de plástico em rios", "O uso de energia solar", "A poluição atmosférica"],
+            answer: 0
+        }];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 25;
+
+        const startBtn = document.getElementById('startBtn');
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionText = document.getElementById('questionText');
+        const optionsList = document.getElementById('optionsList');
+        const resultContainer = document.getElementById('result');
+        const timerDisplay = document.getElementById('timer');
+
+        startBtn.addEventListener('click', () => {
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            showQuestion();
+        });
+
+        function startTimer() {
+            timeLeft = 25;
+            timerDisplay.innerText = `Tempo: ${timeLeft}s`;
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = `Tempo: ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    autoNext();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            startTimer();
+            const q = quizData[currentQuestion];
+            questionText.innerText = `${currentQuestion + 1}. ${q.question}`;
+            optionsList.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.innerText = option;
+                btn.addEventListener('click', () => selectAnswer(index, btn));
+                li.appendChild(btn);
+                optionsList.appendChild(li);
+            });
+        }
+
+        function selectAnswer(index, button) {
+            clearInterval(timer);
+            const correctIndex = quizData[currentQuestion].answer;
+            const buttons = optionsList.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (index === correctIndex) {
+                button.classList.add('correct');
+                score++;
+            } else {
+                button.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        }
+
+        function autoNext() {
+            const correctIndex = quizData[currentQuestion].answer;
+            const buttons = optionsList.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[correctIndex].classList.add('correct');
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            resultContainer.innerText = `Você acertou ${score} de ${quizData.length} perguntas!`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+    </script>
+
+</body>
+
+</html>
